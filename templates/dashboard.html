@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – FinVerse 3D{% endblock %}
+{% block header_title %}{{ greeting }}, {{ session.get('full_name') }}! 👋{% endblock %}
+
+{% block content %}
+<!-- Subheader Date Display -->
+<div style="margin-bottom: 24px; color: var(--text-secondary); font-size: 14px; display: flex; justify-content: space-between; align-items: center;">
+  <div>Financial Intelligence Summary for <strong style="color: var(--text-primary);">{{ monthly.month_name }} {{ monthly.year }}</strong></div>
+  <div id="current-date-display" style="font-weight: 500;"></div>
+</div>
+
+<!-- 1. Four Glassmorphism Summary Cards -->
+<div class="summary-grid">
+  <div class="glass-panel summary-card tilt-card" style="border-left: 4px solid var(--accent-purple);">
+    <div class="card-header-sm">
+      <span class="card-title-sm">Total Balance</span>
+      <div class="card-icon-wrap icon-balance">💼</div>
+    </div>
+    <div class="card-amount" style="color: var(--text-primary);">
+      ₹{{ "%.2f"|format(monthly.total_savings) }}
+    </div>
+    <div class="card-subtext">Cumulative net worth position</div>
+  </div>
+
+  <div class="glass-panel summary-card tilt-card" style="border-left: 4px solid var(--accent-green);">
+    <div class="card-header-sm">
+      <span class="card-title-sm">Monthly Income</span>
+      <div class="card-icon-wrap icon-income">📈</div>
+    </div>
+    <div class="card-amount" style="color: var(--accent-green);">
+      +₹{{ "%.2f"|format(monthly.total_income) }}
+    </div>
+    <div class="card-subtext">Earnings recorded this month</div>
+  </div>
+
+  <div class="glass-panel summary-card tilt-card" style="border-left: 4px solid var(--accent-red);">
+    <div class="card-header-sm">
+      <span class="card-title-sm">Monthly Expenses</span>
+      <div class="card-icon-wrap icon-expense">📉</div>
+    </div>
+    <div class="card-amount" style="color: var(--accent-red);">
+      -₹{{ "%.2f"|format(monthly.total_expense) }}
+    </div>
+    <div class="card-subtext">Outflows recorded this month</div>
+  </div>
+
+  <div class="glass-panel summary-card tilt-card" style="border-left: 4px solid var(--accent-cyan);">
+    <div class="card-header-sm">
+      <span class="card-title-sm">Monthly Savings</span>
+      <div class="card-icon-wrap icon-savings">💰</div>
+    </div>
+    <div class="card-amount" style="color: var(--accent-cyan);">
+      ₹{{ "%.2f"|format(monthly.total_savings) }}
+    </div>
+    <div class="card-subtext">Savings Rate: <strong>{{ monthly.savings_rate }}%</strong></div>
+  </div>
+</div>
+
+<!-- 2. Main Dashboard Layout Grid -->
+<div class="dashboard-grid-2col">
+  <!-- Left Column: Charts & Recent Transactions -->
+  <div style="display: flex; flex-direction: column; gap: 30px;">
+    
+    <!-- 6-Month Income vs Expense Trend -->
+    <div class="glass-panel chart-card tilt-card">
+      <div class="chart-header">
+        <h3 class="chart-title">Six-Month Income vs Expense Trend</h3>
+        <a href="{{ url_for('report.reports') }}" class="btn btn-secondary btn-sm">Full Report</a>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="monthlyTrendChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Category Expense Distribution -->
+    <div class="glass-panel chart-card tilt-card">
+      <div class="chart-header">
+        <h3 class="chart-title">Expense Category Distribution</h3>
+      </div>
+      <div class="chart-wrapper" style="min-height: 240px;">
+        <canvas id="categoryExpenseChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent Transactions Table -->
+    <div class="glass-panel" style="padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="font-size: 18px; font-weight: 700;">Recent Transactions</h3>
+        <a href="{{ url_for('transaction.list_transactions') }}" class="btn btn-secondary btn-sm">View All</a>
+      </div>
+
+      {% if recent_transactions %}
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in recent_transactions %}
+            <tr>
+              <td>
+                <span class="badge badge-{{ tx.transaction_type }}">
+                  {{ tx.transaction_type.capitalize() }}
+                </span>
+              </td>
+              <td><strong>{{ tx.category }}</strong></td>
+              <td style="font-weight: 700; color: {% if tx.transaction_type == 'income' %}var(--accent-green){% else %}var(--accent-red){% endif %};">
+                {% if tx.transaction_type == 'income' %}+{% else %}-{% endif %}₹{{ "%.2f"|format(tx.amount) }}
+              </td>
+              <td>{{ tx.payment_method }}</td>
+              <td style="color: var(--text-secondary); font-size: 13px;">{{ tx.transaction_date }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <p>No transactions logged yet.</p>
+        <a href="{{ url_for('transaction.list_transactions') }}" class="btn btn-primary btn-sm" style="margin-top: 12px;">Add Your First Transaction</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right Column: Financial Health, Insights & Goals -->
+  <div style="display: flex; flex-direction: column; gap: 30px;">
+
+    <!-- Financial Health Score Widget -->
+    <div class="glass-panel health-score-card tilt-card">
+      <div class="health-ring-wrap">
+        <svg class="health-ring-svg" viewBox="0 0 100 100">
+          <circle class="health-ring-bg" cx="50" cy="50" r="45"></circle>
+          <circle class="health-ring-val ring-{{ health.color_class }}" cx="50" cy="50" r="45" data-score="{{ health.total_score }}"></circle>
+        </svg>
+        <div class="health-score-val" style="color: var(--text-primary);">{{ health.total_score }}</div>
+      </div>
+
+      <div class="health-info">
+        <span class="health-status-badge bg-{{ health.color_class }}">{{ health.label }}</span>
+        <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 6px;">Financial Health Score</h3>
+        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">
+          Calculated dynamically from savings, budget control, and stability metrics.
+        </p>
+
+        <div style="font-size: 11px; color: var(--text-muted); display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+          <div>Savings: <strong>{{ health.breakdown.savings_score }}/40</strong></div>
+          <div>Budgets: <strong>{{ health.breakdown.budget_score }}/30</strong></div>
+          <div>Stability: <strong>{{ health.breakdown.stability_score }}/20</strong></div>
+          <div>Activity: <strong>{{ health.breakdown.activity_score }}/10</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Rule Insights -->
+    <div class="glass-panel" style="padding: 24px;">
+      <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+        💡 Smart Insights
+      </h3>
+
+      <div class="insights-grid">
+        {% for insight in insights %}
+        <div class="insight-card insight-{{ insight.severity }}">
+          <div class="insight-content">
+            <h4>{{ insight.title }}</h4>
+            <p>{{ insight.message }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Active Savings Goals Widget -->
+    <div class="glass-panel" style="padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 18px; font-weight: 700;">Savings Goals</h3>
+        <a href="{{ url_for('dashboard.goals') }}" class="btn btn-secondary btn-sm">Manage</a>
+      </div>
+
+      {% if goals %}
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for g in goals[:3] %}
+        <div style="background: rgba(13, 19, 38, 0.5); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 600;">
+            <span>{{ g.goal_name }}</span>
+            <span style="color: var(--accent-cyan);">{{ g.progress_percentage }}%</span>
+          </div>
+
+          <div class="progress-bar-wrap" style="margin: 8px 0;">
+            <div class="progress-bar-fill" style="width: {{ g.progress_percentage }}%;"></div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary);">
+            <span>Saved: ₹{{ "%.2f"|format(g.saved_amount) }}</span>
+            <span>Target: ₹{{ "%.2f"|format(g.target_amount) }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color: var(--text-secondary); font-size: 13px;">No active savings goals set.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/dashboard/summary')
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          renderCategoryExpenseChart('categoryExpenseChart', data.monthly.category_expenses);
+          renderMonthlyTrendChart('monthlyTrendChart', data.trend);
+        }
+      });
+  });
+</script>
+{% endblock %}

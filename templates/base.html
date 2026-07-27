@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-theme="{{ session.get('theme', 'light') }}"
+>
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    {% block title %}
+      FinVerse 3D - Personal Finance Intelligence
+    {% endblock %}
+  </title>
+
+  <meta
+    name="description"
+    content="FinVerse 3D Personal Finance Management, Budget Tracking, Savings Goals and Financial Analytics System."
+  >
+
+  <!-- Google Fonts -->
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  >
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Dashboard Styles -->
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/dashboard.css') }}"
+  >
+
+  <!-- Animation Styles -->
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/animations.css') }}"
+  >
+
+  <!-- Responsive Styles -->
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/responsive.css') }}"
+  >
+
+  <!-- Main Stylesheet Loaded Last -->
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}"
+  >
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  {% block extra_head %}{% endblock %}
+
+</head>
+
+<body>
+
+  <!--
+    Show the authenticated application layout only when:
+    1. The user is logged in.
+    2. The current page is not the public homepage.
+
+    This allows logged-in users to return to the homepage.
+  -->
+
+  {% if session.get('user_id') and request.endpoint != 'index' %}
+
+    <div class="app-container">
+
+      <!-- =====================================================
+           SIDEBAR
+           ===================================================== -->
+
+      <aside
+        class="sidebar"
+        id="sidebar"
+      >
+
+        <!-- Brand -->
+        <a
+          href="{{ url_for('index') }}"
+          class="sidebar-brand"
+          aria-label="Go to FinVerse homepage"
+        >
+
+          <div class="brand-icon">
+            ₹
+          </div>
+
+          <div>
+
+            <div class="brand-text">
+              FinVerse 3D
+            </div>
+
+            <div class="brand-subtitle">
+              Finance Intelligence
+            </div>
+
+          </div>
+
+        </a>
+
+        <!-- Main Navigation -->
+        <nav
+          class="sidebar-nav"
+          aria-label="Application navigation"
+        >
+
+          <!-- Home -->
+          <a
+            href="{{ url_for('index') }}"
+            class="nav-item {% if request.endpoint == 'index' %}active{% endif %}"
+          >
+            <span class="nav-icon">🏠</span>
+            <span>Home</span>
+          </a>
+
+          <!-- Dashboard -->
+          <a
+            href="{{ url_for('dashboard.dashboard') }}"
+            class="nav-item {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}"
+          >
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+
+          <!-- Transactions -->
+          <a
+            href="{{ url_for('transaction.list_transactions') }}"
+            class="nav-item {% if request.endpoint == 'transaction.list_transactions' %}active{% endif %}"
+          >
+            <span class="nav-icon">💳</span>
+            <span>Transactions</span>
+          </a>
+
+          <!-- Budgets -->
+          <a
+            href="{{ url_for('budget.list_budgets') }}"
+            class="nav-item {% if request.endpoint == 'budget.list_budgets' %}active{% endif %}"
+          >
+            <span class="nav-icon">🎯</span>
+            <span>Budgets</span>
+          </a>
+
+          <!-- Savings Goals -->
+          <a
+            href="{{ url_for('dashboard.goals') }}"
+            class="nav-item {% if request.endpoint == 'dashboard.goals' %}active{% endif %}"
+          >
+            <span class="nav-icon">🏆</span>
+            <span>Savings Goals</span>
+          </a>
+
+          <!-- Reports -->
+          <a
+            href="{{ url_for('report.reports') }}"
+            class="nav-item {% if request.endpoint == 'report.reports' %}active{% endif %}"
+          >
+            <span class="nav-icon">📈</span>
+            <span>Reports</span>
+          </a>
+
+          <!-- Profile -->
+          <a
+            href="{{ url_for('auth.profile') }}"
+            class="nav-item {% if request.endpoint == 'auth.profile' %}active{% endif %}"
+          >
+            <span class="nav-icon">⚙️</span>
+            <span>Profile & Backup</span>
+          </a>
+
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+
+          <a
+            href="{{ url_for('auth.logout') }}"
+            class="nav-item logout-link"
+          >
+            <span class="nav-icon">🚪</span>
+            <span>Logout</span>
+          </a>
+
+        </div>
+
+      </aside>
+
+      <!-- =====================================================
+           MAIN AUTHENTICATED CONTENT
+           ===================================================== -->
+
+      <main class="main-content">
+
+        <!-- Top Navigation -->
+        <header class="top-nav">
+
+          <div class="top-nav-left">
+
+            <!-- Mobile Sidebar Button -->
+            <button
+              id="mobile-nav-toggle"
+              class="mobile-nav-toggle"
+              type="button"
+              aria-label="Toggle navigation menu"
+              aria-controls="sidebar"
+              aria-expanded="false"
+            >
+              ☰
+            </button>
+
+            <div>
+
+              <p class="page-eyebrow">
+                PERSONAL FINANCE WORKSPACE
+              </p>
+
+              <h1 class="page-title">
+                {% block header_title %}
+                  Dashboard
+                {% endblock %}
+              </h1>
+
+            </div>
+
+          </div>
+
+          <!-- User Controls -->
+          <div class="user-controls">
+
+            <!-- Theme Toggle -->
+            <button
+              id="theme-toggle-btn"
+              class="btn-theme-toggle"
+              type="button"
+              aria-label="Change website theme"
+            >
+              <span class="theme-icon">
+                🌙
+              </span>
+
+              <span class="theme-text">
+                Dark Mode
+              </span>
+            </button>
+
+            <!-- User Profile -->
+            <a
+              href="{{ url_for('auth.profile') }}"
+              class="user-profile-chip"
+              aria-label="Open profile"
+            >
+
+              <div class="user-avatar">
+                {{ session.get('full_name', 'U')[0]|upper }}
+              </div>
+
+              <div class="user-chip-text">
+
+                <strong>
+                  {{ session.get(
+                    'full_name',
+                    'FinVerse User'
+                  ) }}
+                </strong>
+
+                <span>
+                  Personal Account
+                </span>
+
+              </div>
+
+            </a>
+
+          </div>
+
+        </header>
+
+        <!-- Logged-in Flash Messages -->
+        <div class="flash-messages">
+
+          {% with messages =
+            get_flashed_messages(
+              with_categories=true
+            )
+          %}
+
+            {% if messages %}
+
+              {% for category, message in messages %}
+
+                <div
+                  class="alert alert-{{ category }}"
+                  role="alert"
+                >
+
+                  <span class="alert-message">
+                    {{ message }}
+                  </span>
+
+                  <button
+                    class="alert-close"
+                    type="button"
+                    aria-label="Close message"
+                  >
+                    &times;
+                  </button>
+
+                </div>
+
+              {% endfor %}
+
+            {% endif %}
+
+          {% endwith %}
+
+        </div>
+
+        <!-- Authenticated Page Content -->
+        <section class="page-content">
+
+          {% block content %}{% endblock %}
+
+        </section>
+
+        <!-- Application Footer -->
+        <footer class="footer">
+
+          <strong>
+            FINVERSE 3D
+          </strong>
+
+          <span>
+            Personal Finance Intelligence System
+          </span>
+
+          <span class="footer-project-id">
+            Project ID: UY6758GH
+          </span>
+
+        </footer>
+
+      </main>
+
+    </div>
+
+    <!-- =====================================================
+         CONFIRMATION MODAL
+         ===================================================== -->
+
+    <div
+      id="confirm-modal"
+      class="modal-backdrop"
+      aria-hidden="true"
+    >
+
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        aria-describedby="modal-body"
+      >
+
+        <div class="modal-icon">
+          ⚠️
+        </div>
+
+        <h3
+          id="modal-title"
+          class="modal-title"
+        >
+          Confirm Action
+        </h3>
+
+        <p
+          id="modal-body"
+          class="modal-body"
+        >
+          Are you sure you want to proceed with this operation?
+        </p>
+
+        <div class="modal-actions">
+
+          <button
+            id="modal-cancel-btn"
+            class="btn btn-secondary"
+            type="button"
+          >
+            Cancel
+          </button>
+
+          <button
+            id="modal-confirm-btn"
+            class="btn btn-danger"
+            type="button"
+          >
+            Confirm
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  {% else %}
+
+    <!-- =====================================================
+         PUBLIC PAGES
+         Includes homepage, login and registration.
+         The homepage is also available to logged-in users.
+         ===================================================== -->
+
+    <main class="public-layout">
+
+      <!-- Public Flash Messages -->
+      <div class="public-flash-container">
+
+        <div class="flash-messages">
+
+          {% with messages =
+            get_flashed_messages(
+              with_categories=true
+            )
+          %}
+
+            {% if messages %}
+
+              {% for category, message in messages %}
+
+                <div
+                  class="alert alert-{{ category }}"
+                  role="alert"
+                >
+
+                  <span class="alert-message">
+                    {{ message }}
+                  </span>
+
+                  <button
+                    class="alert-close"
+                    type="button"
+                    aria-label="Close message"
+                  >
+                    &times;
+                  </button>
+
+                </div>
+
+              {% endfor %}
+
+            {% endif %}
+
+          {% endwith %}
+
+        </div>
+
+      </div>
+
+      <!-- Public Page Content -->
+      {% block public_content %}{% endblock %}
+
+    </main>
+
+  {% endif %}
+
+  <!-- =====================================================
+       GLOBAL JAVASCRIPT
+       ===================================================== -->
+
+  <script
+    src="{{ url_for('static', filename='js/main.js') }}"
+  ></script>
+
+  <script
+    src="{{ url_for('static', filename='js/validation.js') }}"
+  ></script>
+
+  {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

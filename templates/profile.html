@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile & Backups – FinVerse 3D{% endblock %}
+{% block header_title %}User Profile & System Administration ⚙️{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid-2col">
+  
+  <!-- Left Column: User Profile & Preferences -->
+  <div style="display: flex; flex-direction: column; gap: 30px;">
+    
+    <!-- Account Information -->
+    <div class="glass-panel" style="padding: 24px;">
+      <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Account Information</h3>
+      
+      <div style="display: flex; flex-direction: column; gap: 14px; font-size: 14px;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+          <span style="color: var(--text-secondary);">Full Name</span>
+          <strong>{{ user.full_name }}</strong>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+          <span style="color: var(--text-secondary);">Username</span>
+          <strong>{{ user.username }}</strong>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+          <span style="color: var(--text-secondary);">Email Address</span>
+          <strong>{{ user.email }}</strong>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+          <span style="color: var(--text-secondary);">Member Since</span>
+          <span style="color: var(--text-secondary);">{{ user.created_at or 'N/A' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update Preferences Form -->
+    <div class="glass-panel" style="padding: 24px;">
+      <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Preferences</h3>
+
+      <form method="POST" action="{{ url_for('auth.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <input type="hidden" name="action" value="update_preferences"/>
+
+        <div class="form-group">
+          <label for="preferred_currency" class="form-label">Preferred Currency</label>
+          <select id="preferred_currency" name="preferred_currency" class="form-control form-select">
+            <option value="INR" {% if user.preferred_currency == 'INR' %}selected{% endif %}>Indian Rupee (₹ INR)</option>
+            <option value="USD" {% if user.preferred_currency == 'USD' %}selected{% endif %}>US Dollar ($ USD)</option>
+            <option value="EUR" {% if user.preferred_currency == 'EUR' %}selected{% endif %}>Euro (€ EUR)</option>
+            <option value="GBP" {% if user.preferred_currency == 'GBP' %}selected{% endif %}>British Pound (£ GBP)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="theme" class="form-label">System Theme</label>
+          <select id="theme" name="theme" class="form-control form-select">
+            <option value="dark" {% if user.theme == 'dark' %}selected{% endif %}>Dark Neon Glass</option>
+            <option value="light" {% if user.theme == 'light' %}selected{% endif %}>Light Professional</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          💾 Save Preferences
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Right Column: Database Backup & Restore -->
+  <div style="display: flex; flex-direction: column; gap: 30px;">
+    
+    <div class="glass-panel" style="padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="font-size: 18px; font-weight: 700;">Database Backups</h3>
+        
+        <form method="POST" action="{{ url_for('auth.backup_create') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <button type="submit" class="btn btn-primary btn-sm">
+            💾 Create Backup
+          </button>
+        </form>
+      </div>
+
+      <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">
+        Manual backup files are stored securely with timestamps. Restoring a backup automatically creates a pre-restore safety checkpoint.
+      </p>
+
+      {% if backups %}
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for b in backups %}
+        <div style="background: rgba(13, 19, 38, 0.6); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <strong style="font-size: 13px; display: block; word-break: break-all;">{{ b.filename }}</strong>
+            <span style="font-size: 12px; color: var(--text-muted);">{{ b.created_at }} • {{ b.size_formatted }}</span>
+          </div>
+
+          <form method="POST" action="{{ url_for('auth.backup_restore') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <input type="hidden" name="filename" value="{{ b.filename }}"/>
+            <button type="submit" class="btn btn-secondary btn-sm" data-confirm="Restoring will overwrite current database state with '{{ b.filename }}'. Proceed?" data-title="Confirm Database Restore">
+              Restore
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color: var(--text-muted); font-size: 13px;">No backups created yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,753 @@
+{% extends "base.html" %}
+
+{% block title %}
+  Sign In - FinVerse 3D
+{% endblock %}
+
+{% block extra_head %}
+
+<style>
+  .public-layout {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .public-flash-container {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    z-index: 1000;
+    width: min(620px, calc(100% - 32px));
+    transform: translateX(-50%);
+  }
+
+  .auth-page {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    padding: 50px 24px;
+    overflow: hidden;
+    box-sizing: border-box;
+    font-family: "Inter", sans-serif;
+
+    background:
+      radial-gradient(
+        circle at 10% 20%,
+        rgba(80, 210, 255, 0.28),
+        transparent 32%
+      ),
+      radial-gradient(
+        circle at 90% 15%,
+        rgba(118, 86, 255, 0.18),
+        transparent 35%
+      ),
+      linear-gradient(
+        135deg,
+        #eefbff 0%,
+        #f8f9ff 48%,
+        #f2efff 100%
+      );
+  }
+
+  .auth-page::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    opacity: 0.27;
+
+    background-image:
+      linear-gradient(
+        rgba(45, 89, 180, 0.07) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(45, 89, 180, 0.07) 1px,
+        transparent 1px
+      );
+
+    background-size: 48px 48px;
+
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 5%,
+        black 100%
+      );
+  }
+
+  .auth-glow {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(8px);
+  }
+
+  .auth-glow-one {
+    top: -170px;
+    left: -130px;
+    width: 380px;
+    height: 380px;
+    background: rgba(34, 211, 238, 0.14);
+  }
+
+  .auth-glow-two {
+    right: -180px;
+    bottom: -190px;
+    width: 430px;
+    height: 430px;
+    background: rgba(124, 58, 237, 0.14);
+  }
+
+  .auth-container {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    width: min(1080px, 100%);
+    margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    align-items: center;
+    gap: 80px;
+  }
+
+  .auth-introduction {
+    color: #102544;
+  }
+
+  .auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 9px 16px;
+    color: #1473a7;
+    border: 1px solid rgba(55, 108, 191, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 30px rgba(60, 90, 150, 0.08);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+  }
+
+  .auth-badge-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #58dcb9;
+  }
+
+  .auth-introduction h1 {
+    max-width: 650px;
+    margin: 0 0 22px;
+    color: #102544;
+    font-size: clamp(44px, 5vw, 68px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -3px;
+  }
+
+  .auth-introduction h1 span {
+    color: transparent;
+    background:
+      linear-gradient(
+        90deg,
+        #2863ed,
+        #7046ff,
+        #2389bc
+      );
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+
+  .auth-introduction > p {
+    max-width: 580px;
+    margin: 0 0 28px;
+    color: #586b82;
+    font-size: 17px;
+    line-height: 1.75;
+  }
+
+  .auth-features {
+    display: grid;
+    gap: 13px;
+  }
+
+  .auth-feature {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #34516f;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .auth-feature-icon {
+    display: grid;
+    width: 27px;
+    height: 27px;
+    flex-shrink: 0;
+    place-items: center;
+    color: #2d62eb;
+    border-radius: 9px;
+    background: rgba(63, 106, 239, 0.1);
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .auth-card {
+    width: 100%;
+    padding: 34px;
+    box-sizing: border-box;
+    border: 1px solid rgba(82, 109, 164, 0.18);
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 28px 75px rgba(43, 71, 129, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+
+  .auth-card-header {
+    margin-bottom: 25px;
+    text-align: center;
+  }
+
+  .auth-logo {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 13px;
+    place-items: center;
+    color: #ffffff;
+    border-radius: 14px;
+    background:
+      linear-gradient(
+        135deg,
+        #2964ed,
+        #7148ff
+      );
+    box-shadow: 0 12px 28px rgba(81, 76, 245, 0.25);
+    font-size: 21px;
+    font-weight: 900;
+  }
+
+  .auth-card-header h2 {
+    margin: 0 0 7px;
+    color: #102544;
+    font-size: 28px;
+    font-weight: 850;
+    letter-spacing: -0.7px;
+  }
+
+  .auth-card-header p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+  }
+
+  .google-auth-button {
+    display: flex;
+    width: 100%;
+    min-height: 51px;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    box-sizing: border-box;
+    color: #263b57;
+    border: 1px solid #d7e0ec;
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 750;
+    text-decoration: none;
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .google-auth-button:hover {
+    color: #102544;
+    border-color: #9cb4d9;
+    box-shadow: 0 9px 24px rgba(59, 89, 152, 0.12);
+    transform: translateY(-1px);
+  }
+
+  .google-auth-button svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    min-width: 21px;
+    max-width: 21px;
+    flex: 0 0 21px;
+  }
+
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 23px 0;
+    color: #8999ab;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .auth-divider::before,
+  .auth-divider::after {
+    height: 1px;
+    flex: 1;
+    content: "";
+    background: #dbe4ef;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #263b57;
+    font-size: 13px;
+    font-weight: 750;
+  }
+
+  .form-control {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    color: #142a47;
+    border: 1px solid #d5dfec;
+    border-radius: 11px;
+    outline: none;
+    background: rgba(248, 251, 255, 0.94);
+    font-family: inherit;
+    font-size: 14px;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .form-control::placeholder {
+    color: #9aa9ba;
+  }
+
+  .form-control:focus {
+    border-color: #5375ff;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(83, 117, 255, 0.12);
+  }
+
+  .form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: -2px 0 20px;
+  }
+
+  .remember-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #53677f;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .remember-option input {
+    width: 16px;
+    height: 16px;
+    accent-color: #526ef4;
+  }
+
+  .forgot-password {
+    color: #3d64ed;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .disabled-link {
+    cursor: not-allowed;
+    opacity: 0.6;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .primary-auth-button {
+    width: 100%;
+    min-height: 51px;
+    color: #ffffff;
+    border: 0;
+    border-radius: 12px;
+    background:
+      linear-gradient(
+        90deg,
+        #2864ed,
+        #7448ff
+      );
+    box-shadow: 0 13px 26px rgba(82, 72, 255, 0.25);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .primary-auth-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 17px 32px rgba(82, 72, 255, 0.31);
+  }
+
+  .back-home-wrapper {
+    margin-top: 18px;
+    text-align: center;
+  }
+
+  .back-home-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #53677f;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .back-home-link:hover {
+    color: #3c63f3;
+    transform: translateX(-3px);
+  }
+
+  .auth-switch {
+    margin: 15px 0 0;
+    color: #718096;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .auth-switch a {
+    color: #3c63f3;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .auth-switch a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 940px) {
+    .auth-container {
+      width: min(600px, 100%);
+      grid-template-columns: 1fr;
+      gap: 42px;
+    }
+
+    .auth-introduction {
+      text-align: center;
+    }
+
+    .auth-introduction h1,
+    .auth-introduction > p {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .auth-features {
+      width: fit-content;
+      margin: 0 auto;
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .auth-page {
+      align-items: flex-start;
+      padding: 34px 14px;
+    }
+
+    .auth-introduction h1 {
+      font-size: 39px;
+      letter-spacing: -1.7px;
+    }
+
+    .auth-introduction > p {
+      font-size: 15px;
+    }
+
+    .auth-card {
+      padding: 26px 19px;
+      border-radius: 21px;
+    }
+
+    .form-options {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+</style>
+
+{% endblock %}
+
+{% block public_content %}
+
+<section class="auth-page">
+
+  <div class="auth-glow auth-glow-one"></div>
+  <div class="auth-glow auth-glow-two"></div>
+
+  <div class="auth-container">
+
+    <!-- Left Introduction -->
+    <div class="auth-introduction">
+
+      <div class="auth-badge">
+
+        <span class="auth-badge-dot"></span>
+
+        FINVERSE 3D PERSONAL FINANCE INTELLIGENCE
+
+      </div>
+
+      <h1>
+        Welcome Back to Your
+        <span>Financial Future.</span>
+      </h1>
+
+      <p>
+        Securely sign in to organise your income, analyse expenses,
+        manage budgets, track savings goals and understand your
+        complete financial position.
+      </p>
+
+      <div class="auth-features">
+
+        <div class="auth-feature">
+
+          <span class="auth-feature-icon">
+            ✓
+          </span>
+
+          Secure account and financial data protection
+
+        </div>
+
+        <div class="auth-feature">
+
+          <span class="auth-feature-icon">
+            ✓
+          </span>
+
+          Intelligent income and expense tracking
+
+        </div>
+
+        <div class="auth-feature">
+
+          <span class="auth-feature-icon">
+            ✓
+          </span>
+
+          Personalised reports and financial insights
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Login Card -->
+    <div class="auth-card">
+
+      <div class="auth-card-header">
+
+        <div class="auth-logo">
+          ₹
+        </div>
+
+        <h2>
+          Secure Sign In
+        </h2>
+
+        <p>
+          Access your FinVerse 3D personal finance account
+        </p>
+
+      </div>
+
+      <!-- Google Login -->
+      <a
+        href="{% if request.args.get('next') %}{{ url_for('auth.google_login', next=request.args.get('next')) }}{% else %}{{ url_for('auth.google_login') }}{% endif %}"
+        class="google-auth-button"
+      >
+
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+
+          <path
+            fill="#4285F4"
+            d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.91h5.39a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.97-4.33 2.97-7.4z"
+          ></path>
+
+          <path
+            fill="#34A853"
+            d="M12 22c2.7 0 4.97-.9 6.63-2.43l-3.24-2.54c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22z"
+          ></path>
+
+          <path
+            fill="#FBBC05"
+            d="M6.39 13.86A6.02 6.02 0 0 1 6.08 12c0-.65.11-1.28.31-1.86V7.52H3.04A10 10 0 0 0 2 12c0 1.61.39 3.13 1.04 4.48l3.35-2.62z"
+          ></path>
+
+          <path
+            fill="#EA4335"
+            d="M12 6.01c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.97 3.03 14.7 2 12 2a10 10 0 0 0-8.96 5.52l3.35 2.62C7.18 7.77 9.39 6.01 12 6.01z"
+          ></path>
+
+        </svg>
+
+        <span>
+          Continue with Google
+        </span>
+
+      </a>
+
+      <div class="auth-divider">
+        <span>
+          or sign in with email
+        </span>
+      </div>
+
+      <!-- Email Login Form -->
+      <form
+        method="POST"
+        action="{{ url_for('auth.login') }}"
+      >
+
+        <input
+          type="hidden"
+          name="csrf_token"
+          value="{{ csrf_token() }}"
+        >
+
+        <input
+          type="hidden"
+          name="next"
+          value="{{ request.args.get('next', '') }}"
+        >
+
+        <div class="form-group">
+
+          <label for="username_or_email">
+            Username or Email Address
+          </label>
+
+          <input
+            type="text"
+            id="username_or_email"
+            name="username_or_email"
+            class="form-control"
+            placeholder="Enter your username or email"
+            value="{{ request.form.get('username_or_email', '') }}"
+            autocomplete="username"
+            required
+          >
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="password">
+            Password
+          </label>
+
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+
+        </div>
+
+        <div class="form-options">
+
+          <label class="remember-option">
+
+            <input
+              type="checkbox"
+              id="remember_me"
+              name="remember_me"
+              value="1"
+            >
+
+            <span>
+              Remember me
+            </span>
+
+          </label>
+
+          <span class="forgot-password disabled-link">
+            Forgot password?
+          </span>
+
+        </div>
+
+        <button
+          type="submit"
+          class="primary-auth-button"
+        >
+          🔐 Secure Sign In
+        </button>
+
+      </form>
+
+      <div class="back-home-wrapper">
+
+        <a
+          href="{{ url_for('index') }}"
+          class="back-home-link"
+        >
+          ← Back to Homepage
+        </a>
+
+      </div>
+
+      <p class="auth-switch">
+
+        Do not have an account?
+
+        <a href="{{ url_for('auth.register') }}">
+          Create Free Account
+        </a>
+
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+{% endblock %}

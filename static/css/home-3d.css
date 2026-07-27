@@ -1,0 +1,235 @@
+/* =========================================================
+   FINVERSE HOMEPAGE 3D ENHANCEMENTS
+   These classes affect only the public homepage.
+   ========================================================= */
+
+.finverse-landing .landing-visual {
+  transform-style: preserve-3d;
+}
+
+.finverse-landing .home-3d-scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
+.finverse-landing .finance-orbit {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.finverse-landing .finance-orbit-one {
+  animation: finverseOrbitOne 13s linear infinite;
+}
+
+.finverse-landing .finance-orbit-two {
+  animation: finverseOrbitTwo 16s linear infinite reverse;
+}
+
+.finverse-landing .finance-orbit-three {
+  animation: finverseOrbitThree 10s linear infinite;
+}
+
+@keyframes finverseOrbitOne {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(-8deg)
+      rotateZ(0deg);
+  }
+
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(-8deg)
+      rotateZ(360deg);
+  }
+}
+
+@keyframes finverseOrbitTwo {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(58deg)
+      rotateZ(0deg);
+  }
+
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(58deg)
+      rotateZ(360deg);
+  }
+}
+
+@keyframes finverseOrbitThree {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(4deg)
+      rotateZ(0deg);
+  }
+
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(4deg)
+      rotateZ(360deg);
+  }
+}
+
+/* Rotating globe surface */
+
+.finverse-landing .finance-globe {
+  transform-style: preserve-3d;
+}
+
+.finverse-landing .finance-globe::before {
+  animation: finverseLatitudeRotation 7s linear infinite;
+}
+
+.finverse-landing .finance-globe::after {
+  animation: finverseLongitudeRotation 9s linear infinite;
+}
+
+@keyframes finverseLatitudeRotation {
+  from {
+    transform:
+      rotateX(68deg)
+      rotateZ(0deg);
+  }
+
+  to {
+    transform:
+      rotateX(68deg)
+      rotateZ(360deg);
+  }
+}
+
+@keyframes finverseLongitudeRotation {
+  from {
+    transform:
+      rotateY(68deg)
+      rotateZ(0deg);
+  }
+
+  to {
+    transform:
+      rotateY(68deg)
+      rotateZ(-360deg);
+  }
+}
+
+/* Small glowing particles */
+
+.finverse-landing .home-3d-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.finverse-landing .home-3d-particle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.65);
+  box-shadow:
+    0 0 12px rgba(37, 99, 235, 0.65),
+    0 0 24px rgba(124, 58, 237, 0.3);
+  animation:
+    finverseParticleFloat 7s ease-in-out infinite;
+}
+
+.finverse-landing .home-3d-particle:nth-child(2n) {
+  width: 5px;
+  height: 5px;
+  background: rgba(8, 145, 178, 0.7);
+}
+
+.finverse-landing .home-3d-particle:nth-child(3n) {
+  background: rgba(5, 150, 105, 0.65);
+}
+
+@keyframes finverseParticleFloat {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform:
+      translate3d(0, 0, 0)
+      scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform:
+      translate3d(10px, -24px, 35px)
+      scale(1.25);
+  }
+}
+
+/* Interactive feature-card lighting */
+
+.finverse-landing .landing-feature-card {
+  --card-light-x: 50%;
+  --card-light-y: 50%;
+}
+
+.finverse-landing .landing-feature-card::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      circle at var(--card-light-x) var(--card-light-y),
+      rgba(96, 165, 250, 0.2),
+      transparent 42%
+    );
+  transition: opacity 0.25s ease;
+}
+
+.finverse-landing .landing-feature-card:hover::before {
+  opacity: 1;
+}
+
+/* Homepage entrance effects */
+
+.finverse-landing .home-3d-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+.finverse-landing .home-3d-reveal.home-3d-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Prevent motion on smaller devices */
+
+@media (max-width: 680px) {
+  .finverse-landing .home-3d-scene {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finverse-landing .home-3d-scene,
+  .finverse-landing .finance-orbit,
+  .finverse-landing .finance-globe::before,
+  .finverse-landing .finance-globe::after,
+  .finverse-landing .home-3d-particle {
+    animation: none !important;
+    transition: none !important;
+  }
+}

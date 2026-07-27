@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Reports – FinVerse 3D{% endblock %}
+{% block header_title %}Analytics & Reports 📈{% endblock %}
+
+{% block content %}
+<!-- View Toggle & Date Filters -->
+<div class="glass-panel" style="padding: 20px 24px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+  
+  <div style="display: flex; gap: 8px;">
+    <a href="{{ url_for('report.reports', view='monthly', month=selected_month, year=selected_year) }}" class="btn {% if view_type == 'monthly' %}btn-primary{% else %}btn-secondary{% endif %}">
+      📅 Monthly Report
+    </a>
+    <a href="{{ url_for('report.reports', view='yearly', year=selected_year) }}" class="btn {% if view_type == 'yearly' %}btn-primary{% else %}btn-secondary{% endif %}">
+      📊 Yearly Report
+    </a>
+  </div>
+
+  <form method="GET" action="{{ url_for('report.reports') }}" style="display: flex; gap: 10px; align-items: center;">
+    <input type="hidden" name="view" value="{{ view_type }}"/>
+    
+    {% if view_type == 'monthly' %}
+    <select name="month" class="form-control form-select" style="width: 130px;" onchange="this.form.submit()">
+      {% for m in range(1, 13) %}
+      <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>Month {{ m }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+
+    <input type="number" name="year" class="form-control" style="width: 100px;" value="{{ selected_year }}" min="2000" max="2100" onchange="this.form.submit()">
+    
+    <a href="{{ url_for('report.export_csv', month=selected_month if view_type=='monthly' else '', year=selected_year) }}" class="btn btn-secondary">
+      📥 Export CSV
+    </a>
+  </form>
+
+</div>
+
+{% if view_type == 'monthly' %}
+<!-- MONTHLY REPORT VIEW -->
+<div class="summary-grid" style="margin-bottom: 30px;">
+  <div class="glass-panel summary-card">
+    <span class="card-title-sm">Total Income</span>
+    <div class="card-amount" style="color: var(--accent-green);">+₹{{ "%.2f"|format(monthly.total_income) }}</div>
+    <div class="card-subtext">{{ monthly.month_name }} {{ monthly.year }}</div>
+  </div>
+
+  <div class="glass-panel summary-card">
+    <span class="card-title-sm">Total Expenses</span>
+    <div class="card-amount" style="color: var(--accent-red);">-₹{{ "%.2f"|format(monthly.total_expense) }}</div>
+    <div class="card-subtext">Across {{ monthly.transaction_count }} transactions</div>
+  </div>
+
+  <div class="glass-panel summary-card">
+    <span class="card-title-sm">Net Savings</span>
+    <div class="card-amount" style="color: var(--accent-cyan);">₹{{ "%.2f"|format(monthly.total_savings) }}</div>
+    <div class="card-subtext">Savings Rate: {{ monthly.savings_rate }}%</div>
+  </div>
+
+  <div class="glass-panel summary-card">
+    <span class="card-title-sm">Highest Category</span>
+    <div class="card-amount" style="font-size: 20px; color: var(--accent-yellow);">{{ monthly.highest_category }}</div>
+    <div class="card-subtext">Max Single Expense: ₹{{ "%.2f"|format(monthly.highest_expense) }}</div>
+  </div>
+</div>
+
+<div class="dashboard-grid-2col">
+  <div class="glass-panel chart-card tilt-card">
+    <h3 class="chart-title" style="margin-bottom: 20px;">Category-wise Expenses Breakdown</h3>
+    <div class="chart-wrapper">
+      <canvas id="monthlyCategoryChart"></canvas>
+    </div>
+  </div>
+
+  <div class="glass-panel" style="padding: 24px;">
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Category Totals</h3>
+    
+    {% if monthly.category_expenses %}
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      {% for cat, amt in monthly.category_expenses.items() %}
+      <div style="display: flex; justify-content: space-between; padding: 10px; background: rgba(13, 19, 38, 0.5); border-radius: var(--radius-sm);">
+        <span>{{ cat }}</span>
+        <strong style="color: var(--accent-red);">₹{{ "%.2f"|format(amt) }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--text-secondary);">No category expenses logged for this month.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% else %}
+<!-- YEARLY REPORT VIEW -->
+<div class="summary-grid" style="margin-bottom: 30px;">
+  <div class="glass-panel summary-card">
+    <span class="card-title-sm">Yearly Income</span>
+    <div class="card-amount" style="color: var(--accent-green);">+₹{{ "%.2f"|format(yearly.yearly_income) }}</div>
+    <div class="card-subtext">Avg/Month: ₹{{ "%.2f"|format(yearly.avg_monthly_income) }}</div>
+  </div>
+
+  <div class="glass-panel summary-card">
+    <span class="card-title-sm">Yearly Expenses</span>
+    <div class="card-amount" style="color: var(--accent-red);">-₹{{ "%.2f"|format(yearly.yearly_expense) }}</div>
+    <div class="card-subtext">Avg/Month: ₹{{ "%.2f"|format(yearly.avg_monthly_expense) }}</div>
+  </div>
+
+  <div class="glass-panel summary-card">
+    <span class="card-title-sm">Yearly Savings</span>
+    <div class="card-amount" style="color: var(--accent-cyan);">₹{{ "%.2f"|format(yearly.yearly_savings) }}</div>
+    <div class="card-subtext">Best Month: {{ yearly.best_savings_month.month }}</div>
+  </div>
+
+  <div class="glass-panel summary-card">
+    <span class="card-title-sm">Highest Spending Month</span>
+    <div class="card-amount" style="font-size: 20px; color: var(--accent-yellow);">{{ yearly.highest_spending_month.month }}</div>
+    <div class="card-subtext">Spent: ₹{{ "%.2f"|format(yearly.highest_spending_month.amount) }}</div>
+  </div>
+</div>
+
+<!-- Monthly Breakdown Table -->
+<div class="glass-panel" style="padding: 24px;">
+  <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Monthly Financial Breakdown ({{ yearly.year }})</h3>
+  
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Income (₹)</th>
+          <th>Expenses (₹)</th>
+          <th>Net Savings (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in yearly.monthly_breakdown %}
+        <tr>
+          <td><strong>{{ row.month_name }}</strong></td>
+          <td style="color: var(--accent-green); font-weight: 600;">+₹{{ "%.2f"|format(row.income) }}</td>
+          <td style="color: var(--accent-red); font-weight: 600;">-₹{{ "%.2f"|format(row.expense) }}</td>
+          <td style="color: {% if row.savings >= 0 %}var(--accent-cyan){% else %}var(--accent-red){% endif %}; font-weight: 700;">
+            ₹{{ "%.2f"|format(row.savings) }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% if view_type == 'monthly' %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const catData = {{ monthly.category_expenses | tojson }};
+    renderCategoryExpenseChart('monthlyCategoryChart', catData);
+  });
+</script>
+{% endif %}
+{% endblock %}

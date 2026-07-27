@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account - FinVerse 3D{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="auth-background-shape auth-shape-one"></div>
+    <div class="auth-background-shape auth-shape-two"></div>
+
+    <div class="auth-container">
+        <div class="auth-brand">
+            <div class="auth-logo">₹</div>
+
+            <span class="auth-badge">
+                FINVERSE 3D PERSONAL FINANCE
+            </span>
+
+            <h1>Create Your Smarter<br>Financial Future.</h1>
+
+            <p>
+                Organise your income, track expenses, create budgets
+                and manage your complete financial life securely.
+            </p>
+
+            <div class="auth-feature-list">
+                <div>✓ Secure account protection</div>
+                <div>✓ Intelligent expense tracking</div>
+                <div>✓ Personalized financial insights</div>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <div class="small-logo">₹</div>
+                <h2>Create Account</h2>
+                <p>Join FinVerse 3D Personal Finance System</p>
+            </div>
+
+            <!-- Google Registration -->
+            <a
+                href="{{ url_for('auth.google_login') }}"
+                class="google-auth-button"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                        fill="#4285F4"
+                        d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.91h5.39a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.97-4.33 2.97-7.4z"
+                    />
+                    <path
+                        fill="#34A853"
+                        d="M12 22c2.7 0 4.97-.9 6.63-2.43l-3.24-2.54c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22z"
+                    />
+                    <path
+                        fill="#FBBC05"
+                        d="M6.39 13.86A6.02 6.02 0 0 1 6.08 12c0-.65.11-1.28.31-1.86V7.52H3.04A10 10 0 0 0 2 12c0 1.61.39 3.13 1.04 4.48l3.35-2.62z"
+                    />
+                    <path
+                        fill="#EA4335"
+                        d="M12 6.01c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.97 3.03 14.7 2 12 2a10 10 0 0 0-8.96 5.52l3.35 2.62C7.18 7.77 9.39 6.01 12 6.01z"
+                    />
+                </svg>
+
+                Continue with Google
+            </a>
+
+            <div class="auth-divider">
+                <span>or register with email</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                {{ form.hidden_tag() if form is defined else '' }}
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        placeholder="Enter your full name"
+                        value="{{ request.form.get('full_name', '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="e.g. mahesh_17"
+                        value="{{ request.form.get('username', '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="mahesh@example.com"
+                        value="{{ request.form.get('email', '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="preferred_currency">
+                        Preferred Currency
+                    </label>
+
+                    <select
+                        id="preferred_currency"
+                        name="preferred_currency"
+                    >
+                        <option value="INR">
+                            Indian Rupee (₹ INR)
+                        </option>
+                        <option value="USD">
+                            US Dollar ($ USD)
+                        </option>
+                        <option value="EUR">
+                            Euro (€ EUR)
+                        </option>
+                        <option value="GBP">
+                            British Pound (£ GBP)
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a strong password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">
+                        Confirm Password
+                    </label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Enter password again"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-auth-button">
+                    🚀 Create Account
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Sign In</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

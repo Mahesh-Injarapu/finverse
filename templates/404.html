@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found – FinVerse 3D{% endblock %}
+
+{% block public_content %}
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center;">
+  <div class="glass-panel tilt-card" style="max-width: 500px; padding: 50px;">
+    <div style="font-size: 72px; margin-bottom: 20px;">🧭 404</div>
+    <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 12px;">Lost in the Finance Matrix?</h2>
+    <p style="color: var(--text-secondary); font-size: 15px; margin-bottom: 30px;">
+      The requested page could not be located in our financial intelligence grid.
+    </p>
+    <a href="{{ url_for('dashboard.dashboard') if session.get('user_id') else url_for('index') }}" class="btn btn-primary" style="padding: 12px 28px;">
+      🏠 Back to Safety
+    </a>
+  </div>
+</div>
+{% endblock %}
