@@ -228,9 +228,13 @@ http://127.0.0.1:5000
 
 https://github.com/Mahesh-Injarapu
 
-🌐 Live Application
+📂 Repository
 
-https://finverseapp.onrender.com
+https://github.com/Mahesh-Injarapu/finverse
+
+🌐 **Live Demo**
+
+👉 **https://finverseapp.onrender.com**
 
 ---
 
@@ -243,6 +247,10 @@ It motivates me to build more open-source projects.
 ---
 
 
-**Built with ❤️ using Flask, SQLite, Three.js & Chart.js**
+<p align="center">
+
+⭐ Thank you for visiting this project!
+
+Built with ❤️ using **Python**, **Flask**, **SQLite**, **Three.js**, and **Chart.js**
 
 </p>
